@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radius Aeon — System Ofertowania | Wizualizacja MVP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #16203c;
+            --yellow: #ffd304;
+            --blue: #2aace3;
+            --white: #ffffff;
+            --bg: #f0f2f5;
+            --gray-light: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+        /* ─── HEADER ─────────────────────────────────────────── */
+        header {
+            background: var(--navy);
+            padding: 18px 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 24px rgba(0,0,0,.45);
+        }
+        .header-logo { display: flex; align-items: center; gap: 14px; }
+        .logo-svg { width: 42px; height: 42px; }
+        .logo-name { font-size: 19px; font-weight: 900; color: white; letter-spacing: .5px; line-height: 1; }
+        .logo-name span { color: var(--yellow); }
+        .logo-sub { font-size: 9px; color: rgba(255,255,255,.3); letter-spacing: 2px; text-transform: uppercase; margin-top: 3px; }
+        .header-right { display: flex; align-items: center; gap: 14px; }
+        .pill { background: var(--yellow); color: var(--navy); font-size: 10px; font-weight: 800; padding: 4px 12px; border-radius: 20px; letter-spacing: 1.5px; text-transform: uppercase; }
+        .header-date { color: rgba(255,255,255,.3); font-size: 11px; }
+
+        /* ─── ACCENT BAR ─────────────────────────────────────── */
+        .bar { height: 4px; background: linear-gradient(90deg, var(--yellow) 0%, var(--blue) 100%); }
+
+        /* ─── HERO ───────────────────────────────────────────── */
+        .hero {
+            background: linear-gradient(150deg, #0d1525 0%, #16203c 55%, #1c2e50 100%);
+            padding: 80px 60px;
+        }
+        .hero-inner { max-width: 1100px; margin: 0 auto; }
+        .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--yellow); margin-bottom: 20px; }
+        .hero h1 { font-size: 54px; font-weight: 900; color: white; line-height: 1.05; margin-bottom: 20px; }
+        .hero h1 em { color: var(--yellow); font-style: normal; }
+        .hero p { font-size: 17px; color: rgba(255,255,255,.55); max-width: 580px; line-height: 1.8; margin-bottom: 48px; }
+        .metrics { display: flex; gap: 52px; flex-wrap: wrap; }
+        .metric-val { font-size: 40px; font-weight: 900; color: var(--yellow); line-height: 1; }
+        .metric-lbl { font-size: 12px; color: rgba(255,255,255,.4); margin-top: 5px; }
+
+        /* ─── SECTION WRAPPER ────────────────────────────────── */
+        .sw { background: white; }
+        .sw-alt { background: #f6f8fc; }
+
+        .section { max-width: 1100px; margin: 0 auto; padding: 68px 40px; }
+
+        .s-label { font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+        .s-title { font-size: 30px; font-weight: 800; color: var(--navy); margin-bottom: 12px; }
+        .s-desc { font-size: 15px; color: var(--muted); max-width: 640px; line-height: 1.75; margin-bottom: 48px; }
+
+        /* ─── ARCHITECTURE ───────────────────────────────────── */
+        .arch { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap; }
+        .arch-node {
+            background: var(--bg);
+            border: 2px solid var(--gray-light);
+            border-radius: 14px;
+            padding: 24px 22px;
+            text-align: center;
+            width: 152px;
+        }
+        .arch-node.core {
+            background: var(--navy);
+            border-color: var(--navy);
+            transform: scale(1.1);
+            box-shadow: 0 8px 32px rgba(22,32,60,.3);
+        }
+        .arch-ico { font-size: 30px; margin-bottom: 10px; }
+        .arch-name { font-size: 12px; font-weight: 700; color: var(--navy); }
+        .arch-node.core .arch-name { color: white; }
+        .arch-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+        .arch-node.core .arch-sub { color: rgba(255,255,255,.45); }
+        .arch-conn { display: flex; flex-direction: column; align-items: center; padding: 0 12px; gap: 4px; }
+        .arch-lbl { font-size: 9px; color: var(--muted); white-space: nowrap; font-weight: 600; letter-spacing: .5px; }
+        .extra-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 36px;
+            flex-wrap: wrap;
+        }
+        .extra-chip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg);
+            border: 1.5px solid var(--gray-light);
+            border-radius: 10px;
+            padding: 14px 20px;
+        }
+        .extra-chip-ico { font-size: 22px; }
+        .extra-chip-name { font-size: 12px; font-weight: 700; color: var(--navy); }
+        .extra-chip-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+        /* ─── FLOW ───────────────────────────────────────────── */
+        .flow-mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 32px;
+        }
+        .fmb-employee { background: rgba(22,32,60,.08); color: var(--navy); border: 1.5px solid rgba(22,32,60,.15); }
+        .fmb-customer { background: rgba(42,172,227,.1); color: #1577a8; border: 1.5px solid rgba(42,172,227,.25); }
+
+        .flow { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding-bottom: 16px; }
+        .flow-item { display: flex; align-items: center; flex-shrink: 0; }
+        .flow-box {
+            width: 150px;
+            background: white;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            padding: 18px 14px;
+            text-align: center;
+        }
+        .flow-box.blue { border-top: 4px solid var(--blue); }
+        .flow-box.yellow { border-top: 4px solid var(--yellow); background: #fffef2; }
+        .flow-box.navy { border-top: 4px solid var(--navy); background: var(--navy); }
+        .flow-box.green { border-top: 4px solid #10b981; }
+        .flow-num {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: var(--blue); color: white;
+            font-size: 10px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 10px;
+        }
+        .flow-num.y { background: var(--yellow); color: var(--navy); }
+        .flow-num.g { background: #10b981; }
+        .flow-num.n { background: rgba(255,255,255,.2); }
+        .flow-title { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 5px; line-height: 1.3; }
+        .flow-box.navy .flow-title { color: white; }
+        .flow-desc { font-size: 10px; color: var(--muted); line-height: 1.5; }
+        .flow-box.navy .flow-desc { color: rgba(255,255,255,.5); }
+        .flow-arr {
+            width: 28px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            color: #d1d5db; font-size: 20px;
+        }
+
+        /* ─── WIREFRAMES ─────────────────────────────────────── */
+        .wf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+        .wf-wrap {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 28px rgba(22,32,60,.1);
+        }
+        .wf-label {
+            background: var(--navy);
+            padding: 12px 18px;
+            font-size: 12px; font-weight: 700; color: white;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .wf-role { font-size: 9px; background: rgba(255,255,255,.15); padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+        .wf-role.client { background: rgba(42,172,227,.35); }
+        .chrome {
+            background: #e5e7eb;
+            padding: 7px 10px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .dots { display: flex; gap: 4px; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; }
+        .dot.r { background: #ef4444; }
+        .dot.y { background: #f59e0b; }
+        .dot.g { background: #10b981; }
+        .url-bar { background: white; border-radius: 4px; padding: 3px 10px; font-size: 10px; color: var(--muted); flex: 1; }
+        .app-bar {
+            background: var(--navy);
+            padding: 8px 14px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .app-bar.client-bar { background: #1b2e54; }
+        .app-logo-txt { font-size: 12px; font-weight: 900; color: white; }
+        .app-logo-txt span { color: var(--yellow); }
+        .app-navs { display: flex; gap: 6px; }
+        .nav-i { font-size: 10px; color: rgba(255,255,255,.45); padding: 3px 8px; border-radius: 4px; }
+        .nav-i.a { background: rgba(255,255,255,.1); color: white; }
+        .av {
+            width: 24px; height: 24px; border-radius: 50%;
+            background: var(--yellow); display: flex; align-items: center; justify-content: center;
+            font-size: 9px; font-weight: 800; color: var(--navy);
+        }
+        .av.blue { background: var(--blue); color: white; }
+        .screen { padding: 12px; background: #f4f5f7; min-height: 290px; }
+
+        /* Wireframe UI components */
+        .card { background: white; border-radius: 8px; padding: 12px; margin-bottom: 8px; border: 1px solid #e5e7eb; }
+        .card-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .card-title { font-size: 11px; font-weight: 700; color: var(--navy); }
+        .bdg { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+        .bdg.warn { background: #fef3c7; color: #92400e; }
+        .bdg.ok { background: #d1fae5; color: #065f46; }
+        .bdg.info { background: #dbeafe; color: #1e40af; }
+        .bdg.none { background: #f3f4f6; color: var(--muted); }
+        .stats-row { display: flex; gap: 6px; margin-bottom: 8px; }
+        .stat-box { flex: 1; background: var(--bg); border-radius: 6px; padding: 8px; text-align: center; }
+        .stat-v { font-size: 20px; font-weight: 900; color: var(--navy); }
+        .stat-l { font-size: 9px; color: var(--muted); margin-top: 2px; }
+        .btn { display: inline-block; padding: 6px 12px; border-radius: 5px; font-size: 10px; font-weight: 700; cursor: pointer; }
+        .btn.primary { background: var(--navy); color: white; }
+        .btn.yellow { background: var(--yellow); color: var(--navy); }
+        .btn.outline { border: 1.5px solid var(--gray-light); color: var(--muted); }
+        .search-bar {
+            background: var(--bg); border: 1.5px solid var(--gray-light); border-radius: 7px;
+            padding: 8px 10px; font-size: 11px; color: var(--muted);
+            display: flex; align-items: center; gap: 7px; margin-bottom: 8px;
+        }
+        .notif { background: #eff6ff; border-left: 3px solid var(--blue); border-radius: 0 7px 7px 0; padding: 9px 11px; margin-bottom: 6px; }
+        .notif-t { font-size: 10px; font-weight: 700; color: var(--navy); }
+        .notif-s { font-size: 9px; color: var(--muted); margin-top: 1px; }
+        .prod-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f3f4f6; }
+        .prod-thumb { width: 32px; height: 32px; border-radius: 5px; background: var(--yellow); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .prod-name { font-size: 10px; font-weight: 600; color: var(--navy); flex: 1; }
+        .prod-sub { font-size: 9px; color: var(--muted); }
+        .disc-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 10px; border-bottom: 1px solid #f3f4f6; color: var(--muted); }
+        .disc-row strong { color: var(--navy); }
+        .total-row { display: flex; justify-content: space-between; background: var(--navy); color: white; padding: 9px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-top: 7px; }
+        .total-row span { color: var(--yellow); }
+        .tbl { width: 100%; font-size: 10px; border-collapse: collapse; }
+        .tbl th { text-align: left; padding: 5px 7px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--gray-light); }
+        .tbl td { padding: 5px 7px; border-bottom: 1px solid #f3f4f6; }
+        .inp-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+        .inp-lbl { font-size: 9px; font-weight: 600; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+        .inp-field { background: white; border: 1.5px solid var(--gray-light); border-radius: 5px; padding: 6px 9px; font-size: 10px; color: var(--navy); }
+        .inp-field.focus { border-color: var(--blue); }
+        .inline-input {
+            background: var(--bg); border: 1.5px solid var(--gray-light); border-radius: 4px;
+            padding: 3px 8px; font-size: 10px; width: 56px; text-align: center; display: inline-block; color: var(--navy); font-weight: 700;
+        }
+
+        /* ─── SCOPE ──────────────────────────────────────────── */
+        .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .scope-cat { background: white; border-radius: 12px; padding: 22px; border: 1px solid var(--gray-light); }
+        .scope-cat-title {
+            font-size: 13px; font-weight: 700; color: var(--navy);
+            margin-bottom: 14px; padding-bottom: 10px;
+            border-bottom: 2px solid var(--gray-light);
+        }
+        .scope-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; font-size: 12px; border-bottom: 1px solid #f9fafb; line-height: 1.4; }
+        .scope-item:last-child { border-bottom: none; }
+        .chk { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; }
+        .chk.mvp { background: #d1fae5; color: #065f46; }
+        .chk.v2 { background: #e0e7ff; color: #3730a3; }
+        .scope-legend { display: flex; gap: 20px; margin-top: 22px; flex-wrap: wrap; }
+        .scope-leg-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+
+        /* ─── FOOTER ─────────────────────────────────────────── */
+        footer {
+            background: var(--navy);
+            padding: 36px 60px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 20px;
+        }
+        .footer-brand { font-size: 17px; font-weight: 900; color: white; }
+        .footer-brand span { color: var(--yellow); }
+        .footer-sub { font-size: 11px; color: rgba(255,255,255,.3); margin-top: 4px; }
+        .footer-note {
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 8px; padding: 10px 16px;
+            font-size: 11px; color: rgba(255,255,255,.4);
+            max-width: 380px; text-align: center; line-height: 1.6;
+        }
+        .footer-copy { font-size: 11px; color: rgba(255,255,255,.25); }
+        .ts-credit {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+        .ts-credit-label {
+            font-size: 10px;
+            color: rgba(255,255,255,.28);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .ts-logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: .7;
+            transition: opacity .2s;
+        }
+        .ts-logo-wrap:hover { opacity: 1; }
+        .ts-logo-text { display: flex; flex-direction: column; gap: 1px; }
+        .ts-logo-name { font-size: 15px; font-weight: 800; color: white; letter-spacing: .3px; line-height: 1; }
+        .ts-logo-sub { font-size: 8px; color: rgba(255,255,255,.4); letter-spacing: 2px; font-weight: 500; }
+
+        /* ─── RESPONSIVE ─────────────────────────────────────── */
+        @media (max-width: 900px) {
+            header { padding: 14px 20px; }
+            .hero { padding: 48px 20px; }
+            .hero h1 { font-size: 36px; }
+            .section { padding: 48px 20px; }
+            .wf-grid { grid-template-columns: 1fr; }
+            .scope-grid { grid-template-columns: 1fr; }
+            footer { padding: 28px 20px; flex-direction: column; text-align: center; }
+            .footer-note { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="header-logo">
+        <svg class="logo-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer ring of dots -->
+            <circle cx="40" cy="7"  r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="57" cy="12" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="69" cy="25" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="73" cy="40" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="69" cy="55" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="57" cy="68" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="40" cy="73" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="23" cy="68" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="11" cy="55" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="7"  cy="40" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="11" cy="25" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <circle cx="23" cy="12" r="4.5" fill="none" stroke="white" stroke-width="2.5"/>
+            <!-- Middle ring -->
+            <circle cx="40" cy="18" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <circle cx="53" cy="22" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <circle cx="60" cy="34" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <circle cx="60" cy="46" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <circle cx="53" cy="58" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <circle cx="40" cy="62" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <circle cx="27" cy="58" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <circle cx="20" cy="46" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <circle cx="20" cy="34" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <circle cx="27" cy="22" r="3.2" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2"/>
+            <!-- Inner dots -->
+            <circle cx="40" cy="29" r="2.5" fill="none" stroke="rgba(255,211,4,0.6)" stroke-width="1.8"/>
+            <circle cx="49" cy="34" r="2.5" fill="none" stroke="rgba(255,211,4,0.6)" stroke-width="1.8"/>
+            <circle cx="49" cy="46" r="2.5" fill="none" stroke="rgba(255,211,4,0.6)" stroke-width="1.8"/>
+            <circle cx="40" cy="51" r="2.5" fill="none" stroke="rgba(255,211,4,0.6)" stroke-width="1.8"/>
+            <circle cx="31" cy="46" r="2.5" fill="none" stroke="rgba(255,211,4,0.6)" stroke-width="1.8"/>
+            <circle cx="31" cy="34" r="2.5" fill="none" stroke="rgba(255,211,4,0.6)" stroke-width="1.8"/>
+        </svg>
+        <div>
+            <div class="logo-name">RADIUS <span>AEON</span></div>
+            <div class="logo-sub">System Ofertowania</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <span class="pill">Wizualizacja MVP</span>
+        <span class="header-date">v0.1 · 2025</span>
+    </div>
+</header>
+<div class="bar"></div>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-inner">
+        <div class="eyebrow">Koncepcja Systemu · Radius Aeon</div>
+        <h1>System <em>Ofertowania</em><br>dla Twojego Zespołu</h1>
+        <p>
+            Automatyzacja procesu wyceny oparta o stany magazynowe z Syspro, aktualny cennik i elastyczny system rabatów.
+            Dwa tryby pracy — panel pracownika i samodzielne zapytanie klienta — z zatwierdzeniem oferty przez handlowca.
+        </p>
+        <div class="metrics">
+            <div>
+                <div class="metric-val">~20</div>
+                <div class="metric-lbl">ofert dziennie</div>
+            </div>
+            <div>
+                <div class="metric-val">10</div>
+                <div class="metric-lbl">użytkowników systemu</div>
+            </div>
+            <div>
+                <div class="metric-val">2</div>
+                <div class="metric-lbl">tryby pracy</div>
+            </div>
+            <div>
+                <div class="metric-val">3</div>
+                <div class="metric-lbl">poziomy rabatów</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ARCHITEKTURA -->
+<div class="sw">
+    <div class="section">
+        <div class="s-label">Dane Wejściowe</div>
+        <div class="s-title">Architektura Systemu</div>
+        <div class="s-desc">
+            Trzy źródła danych zasilają silnik wyceny. Plik stanów magazynowych aktualizuje się codziennie z Syspro,
+            cennik — kwartalnie, a progi rabatowe i indywidualne stawki klientów konfiguruje administrator w panelu.
+        </div>
+
+        <div class="arch">
+            <div class="arch-node">
+                <div class="arch-ico">🏭</div>
+                <div class="arch-name">Syspro ERP</div>
+                <div class="arch-sub">Stany magazynowe</div>
+            </div>
+            <div class="arch-conn">
+                <div class="arch-lbl">stock.csv · codziennie</div>
+                <svg width="48" height="16" viewBox="0 0 48 16" fill="none">
+                    <line x1="0" y1="8" x2="38" y2="8" stroke="#d1d5db" stroke-width="2.5"/>
+                    <polygon points="38,4 48,8 38,12" fill="#d1d5db"/>
+                </svg>
+            </div>
+            <div class="arch-node core">
+                <div class="arch-ico">⚙️</div>
+                <div class="arch-name">System Ofertowania</div>
+                <div class="arch-sub">Silnik wyceny + PDF</div>
+            </div>
+            <div class="arch-conn">
+                <div class="arch-lbl">oferty · PDF · email</div>
+                <svg width="48" height="16" viewBox="0 0 48 16" fill="none">
+                    <line x1="0" y1="8" x2="38" y2="8" stroke="#d1d5db" stroke-width="2.5"/>
+                    <polygon points="38,4 48,8 38,12" fill="#d1d5db"/>
+                </svg>
+            </div>
+            <div class="arch-node">
+                <div class="arch-ico">👥</div>
+                <div class="arch-name">Pracownicy / Klienci</div>
+                <div class="arch-sub">Panel + email</div>
+            </div>
+        </div>
+
+        <div class="extra-inputs">
+            <div class="extra-chip">
+                <div class="extra-chip-ico">📋</div>
+                <div>
+                    <div class="extra-chip-name">Plik Cennika</div>
+                    <div class="extra-chip-sub">CSV / XLSX · aktualizowany kwartalnie</div>
+                </div>
+            </div>
+            <div class="extra-chip">
+                <div class="extra-chip-ico">🏷️</div>
+                <div>
+                    <div class="extra-chip-name">Progi Rabatów</div>
+                    <div class="extra-chip-sub">Konfigurowane w panelu administratora</div>
+                </div>
+            </div>
+            <div class="extra-chip">
+                <div class="extra-chip-ico">👤</div>
+                <div>
+                    <div class="extra-chip-name">Rabaty Klientów</div>
+                    <div class="extra-chip-sub">Indywidualne stawki per konto klienta</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FLOW: PRACOWNIK -->
+<div class="sw-alt">
+    <div class="section">
+        <div class="s-label">Tryb 1</div>
+        <div class="s-title">Przepływ Pracownika</div>
+        <div class="s-desc">
+            Przedstawiciel handlowy loguje się i samodzielnie tworzy ofertę — widzi realne stany magazynowe,
+            stosuje rabat ręczny oraz automatyczny rabat progowy zależny od wartości oferty.
+        </div>
+        <div class="flow-mode-badge fmb-employee">👨‍💼 Przedstawiciel Handlowy / Administrator</div>
+
+        <div class="flow">
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">1</div>
+                    <div class="flow-title">Logowanie</div>
+                    <div class="flow-desc">Konto pracownicze z rolą: handlowiec lub admin</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">2</div>
+                    <div class="flow-title">Panel Główny</div>
+                    <div class="flow-desc">Powiadomienia, zapytania klientów, statystyki</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">3</div>
+                    <div class="flow-title">Nowa Oferta</div>
+                    <div class="flow-desc">Dane klienta lub wybór z bazy kontrahentów</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">4</div>
+                    <div class="flow-title">Szukaj Produktów</div>
+                    <div class="flow-desc">Widok stanów magazynowych w szt. z CSV</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">5</div>
+                    <div class="flow-title">Dodaj Pozycje</div>
+                    <div class="flow-desc">Ilość + cena z cennika aplikowana automatycznie</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box yellow">
+                    <div class="flow-num y">6</div>
+                    <div class="flow-title">Rabat Oferty</div>
+                    <div class="flow-desc">Ręczny % rabatu wpisany przez handlowca</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box yellow">
+                    <div class="flow-num y">7</div>
+                    <div class="flow-title">Rabat Progowy</div>
+                    <div class="flow-desc">Automatyczny — zależy od wartości netto oferty</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">8</div>
+                    <div class="flow-title">Podgląd PDF</div>
+                    <div class="flow-desc">Formatka z logo, pozycjami, sumą i rabatami</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box navy">
+                    <div class="flow-num n">9</div>
+                    <div class="flow-title">Wyślij do Klienta</div>
+                    <div class="flow-desc">PDF na email lub pobierz lokalnie</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FLOW: KLIENT -->
+<div class="sw">
+    <div class="section">
+        <div class="s-label">Tryb 2</div>
+        <div class="s-title">Przepływ Klienta (Self-Service)</div>
+        <div class="s-desc">
+            Klient składa zapytanie samodzielnie — widzi dostępność produktów bez stanów liczbowych.
+            Oferta trafia do handlowca, który ją weryfikuje, dopasowuje rabat i zatwierdza — dopiero wtedy
+            klient dostaje PDF na email.
+        </div>
+        <div class="flow-mode-badge fmb-customer">🏢 Klient / Kontrahent</div>
+
+        <div class="flow">
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">1</div>
+                    <div class="flow-title">Strona Klienta</div>
+                    <div class="flow-desc">Rejestracja konta lub link od handlowca</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">2</div>
+                    <div class="flow-title">Przeglądaj Produkty</div>
+                    <div class="flow-desc">Widzi: ● dostępny / ● niedostępny (bez stanów)</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">3</div>
+                    <div class="flow-title">Koszyk Zapytania</div>
+                    <div class="flow-desc">Produkty + ilości, orientacyjna wycena</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box blue">
+                    <div class="flow-num">4</div>
+                    <div class="flow-title">Wyślij Zapytanie</div>
+                    <div class="flow-desc">Firma, email, telefon, uwagi do zamówienia</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box yellow">
+                    <div class="flow-num y">5</div>
+                    <div class="flow-title">Powiadomienie</div>
+                    <div class="flow-desc">Handlowiec: email + powiadomienie w panelu</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box yellow">
+                    <div class="flow-num y">6</div>
+                    <div class="flow-title">Weryfikacja</div>
+                    <div class="flow-desc">Handlowiec dodaje rabat, edytuje, zatwierdza</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box green">
+                    <div class="flow-num g">7</div>
+                    <div class="flow-title">Zatwierdź i Wyślij</div>
+                    <div class="flow-desc">PDF generowany i wysyłany na email klienta</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box navy">
+                    <div class="flow-num n">8</div>
+                    <div class="flow-title">Klient Dostaje PDF</div>
+                    <div class="flow-desc">Email z ofertą + dostęp do historii w panelu</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- WIREFRAMES -->
+<div class="sw-alt">
+    <div class="section">
+        <div class="s-label">Interfejs Użytkownika</div>
+        <div class="s-title">Podgląd Kluczowych Ekranów</div>
+        <div class="s-desc">
+            Lo-fi wizualizacja czterech głównych widoków systemu.
+            Ostateczny wygląd i szczegóły UX zostaną doprecyzowane po zatwierdzeniu zakresu MVP.
+        </div>
+
+        <div class="wf-grid">
+
+            <!-- Ekran 1: Panel Pracownika -->
+            <div class="wf-wrap">
+                <div class="wf-label">01 · Panel Główny <span class="wf-role">PRACOWNIK</span></div>
+                <div class="chrome">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <div class="url-bar">oferty.radiusaeon.pl/panel</div>
+                </div>
+                <div class="app-bar">
+                    <div class="app-logo-txt">RADIUS <span>AEON</span></div>
+                    <div class="app-navs">
+                        <div class="nav-i a">Panel</div>
+                        <div class="nav-i">Oferty</div>
+                        <div class="nav-i">Klienci</div>
+                    </div>
+                    <div class="av">JS</div>
+                </div>
+                <div class="screen">
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-v" style="color:#f59e0b;">3</div>
+                            <div class="stat-l">do zatwierdzenia</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-v">18</div>
+                            <div class="stat-l">ofert w tyg.</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-v">94k</div>
+                            <div class="stat-l">wartość PLN</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-hd">
+                            <div class="card-title">🔔 Nowe zapytania klientów</div>
+                            <span class="bdg warn">3 nowe</span>
+                        </div>
+                        <div class="notif">
+                            <div class="notif-t">Zapytanie #041 — Hydro-Tech Sp. z o.o.</div>
+                            <div class="notif-s">Zasuwa DN100 × 12 szt. · 5 min. temu</div>
+                        </div>
+                        <div class="notif">
+                            <div class="notif-t">Zapytanie #040 — Gazownia Kraków</div>
+                            <div class="notif-s">8 pozycji · 2 godz. temu</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <div class="btn yellow">+ Nowa Oferta</div>
+                        <div class="btn outline">Lista ofert →</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ekran 2: Kreator Oferty -->
+            <div class="wf-wrap">
+                <div class="wf-label">02 · Kreator Oferty <span class="wf-role">PRACOWNIK</span></div>
+                <div class="chrome">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <div class="url-bar">oferty.radiusaeon.pl/oferty/nowa</div>
+                </div>
+                <div class="app-bar">
+                    <div class="app-logo-txt">RADIUS <span>AEON</span></div>
+                    <div class="app-navs">
+                        <div class="nav-i">Panel</div>
+                        <div class="nav-i a">Nowa Oferta</div>
+                    </div>
+                    <div class="av">JS</div>
+                </div>
+                <div class="screen">
+                    <div class="search-bar">
+                        <span>🔍</span> Szukaj produktu (kod, nazwa, DN…)
+                    </div>
+
+                    <div class="card" style="padding:8px 12px;">
+                        <div class="prod-row">
+                            <div class="prod-thumb">🔩</div>
+                            <div style="flex:1;">
+                                <div class="prod-name">Zasuwa Klinowa Optivalve DN100</div>
+                                <div class="prod-sub">Kod: ZK-DN100-A · PN16 · Do gazu · <strong style="color:var(--navy)">48 szt.</strong></div>
+                            </div>
+                            <span class="bdg ok">dostępny</span>
+                        </div>
+                        <div class="prod-row" style="border-bottom:none;">
+                            <div class="prod-thumb">🔩</div>
+                            <div style="flex:1;">
+                                <div class="prod-name">Optivalve z końcówkami stalowymi DN80</div>
+                                <div class="prod-sub">Kod: ZK-DN080-S · PN25 · <strong style="color:var(--navy)">12 szt.</strong></div>
+                            </div>
+                            <span class="bdg ok">dostępny</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="disc-row"><span>Cena netto (2 pozycje)</span><strong>12 450,00 PLN</strong></div>
+                        <div class="disc-row">
+                            <span>Rabat oferty <div class="inline-input" style="margin-left:4px;">5%</div></span>
+                            <strong>− 622,50 PLN</strong>
+                        </div>
+                        <div class="disc-row">
+                            <span>Rabat progowy <span style="background:#d1fae5;padding:1px 6px;border-radius:3px;font-size:9px;color:#065f46;font-weight:700;">auto 3%</span></span>
+                            <strong>− 354,83 PLN</strong>
+                        </div>
+                        <div class="total-row">Łącznie netto: <span>11 472,67 PLN</span></div>
+                    </div>
+
+                    <div style="display:flex;gap:6px;">
+                        <div class="btn primary">Podgląd PDF</div>
+                        <div class="btn yellow">Wyślij ofertę</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ekran 3: Panel Klienta -->
+            <div class="wf-wrap">
+                <div class="wf-label">03 · Zapytanie Klienta <span class="wf-role client">KLIENT</span></div>
+                <div class="chrome">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <div class="url-bar">oferty.radiusaeon.pl/zapytanie</div>
+                </div>
+                <div class="app-bar client-bar">
+                    <div class="app-logo-txt">RADIUS <span>AEON</span></div>
+                    <div class="app-navs">
+                        <div class="nav-i a">Produkty</div>
+                        <div class="nav-i">Moje zapytania</div>
+                    </div>
+                    <div class="av blue">K</div>
+                </div>
+                <div class="screen">
+                    <div class="search-bar">
+                        <span>🔍</span> Szukaj produktu (kod, nazwa, DN…)
+                    </div>
+
+                    <div class="card" style="padding:8px 12px;">
+                        <div class="prod-row">
+                            <div class="prod-thumb">🔩</div>
+                            <div style="flex:1;">
+                                <div class="prod-name">Zasuwa Klinowa Optivalve DN100</div>
+                                <div class="prod-sub">Kod: ZK-DN100-A · PN16 · Do gazu</div>
+                            </div>
+                            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                                <span class="bdg ok">● dostępny</span>
+                                <div class="btn yellow" style="font-size:9px;padding:3px 8px;">+ Dodaj</div>
+                            </div>
+                        </div>
+                        <div class="prod-row" style="opacity:.55;border-bottom:none;">
+                            <div class="prod-thumb" style="background:#e5e7eb;">🔩</div>
+                            <div style="flex:1;">
+                                <div class="prod-name">Zasuwa Optivalve DN200 PN16</div>
+                                <div class="prod-sub">Kod: ZK-DN200-A</div>
+                            </div>
+                            <span class="bdg none">● niedostępny</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-hd">
+                            <div class="card-title">Twoje zapytanie (2 poz.)</div>
+                            <span class="bdg info">do wysłania</span>
+                        </div>
+                        <div class="inp-row">
+                            <div class="inp-lbl">Firma</div>
+                            <div class="inp-field">Hydro-Tech Sp. z o.o.</div>
+                        </div>
+                        <div class="inp-row">
+                            <div class="inp-lbl">Email kontaktowy</div>
+                            <div class="inp-field focus">zamowienia@hydro-tech.pl</div>
+                        </div>
+                        <div class="btn primary" style="width:100%;text-align:center;margin-top:6px;display:block;padding:8px;">Wyślij zapytanie ofertowe</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ekran 4: Zatwierdzanie -->
+            <div class="wf-wrap">
+                <div class="wf-label">04 · Zatwierdzenie Oferty <span class="wf-role">PRACOWNIK</span></div>
+                <div class="chrome">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <div class="url-bar">oferty.radiusaeon.pl/zapytania/41</div>
+                </div>
+                <div class="app-bar">
+                    <div class="app-logo-txt">RADIUS <span>AEON</span></div>
+                    <div class="app-navs">
+                        <div class="nav-i">Panel</div>
+                        <div class="nav-i a">Zapytanie #041</div>
+                    </div>
+                    <div class="av">JS</div>
+                </div>
+                <div class="screen">
+                    <div class="card">
+                        <div class="card-hd">
+                            <div class="card-title">Hydro-Tech Sp. z o.o.</div>
+                            <span class="bdg warn">oczekuje</span>
+                        </div>
+                        <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">
+                            zamowienia@hydro-tech.pl · +48 600 123 456
+                        </div>
+                        <table class="tbl">
+                            <tr>
+                                <th>Produkt</th>
+                                <th>Ilość</th>
+                                <th>Cena j.</th>
+                                <th>Suma</th>
+                            </tr>
+                            <tr>
+                                <td>Zasuwa DN100</td>
+                                <td>12 szt.</td>
+                                <td>820 PLN</td>
+                                <td>9 840 PLN</td>
+                            </tr>
+                            <tr>
+                                <td>Zasuwa DN80 stal.</td>
+                                <td>6 szt.</td>
+                                <td>640 PLN</td>
+                                <td>3 840 PLN</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <div class="disc-row">
+                            <span>Cena netto</span><strong>13 680 PLN</strong>
+                        </div>
+                        <div class="disc-row">
+                            <span>Rabat oferty</span>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <div class="inline-input">5 %</div>
+                                <strong>− 684 PLN</strong>
+                            </div>
+                        </div>
+                        <div class="disc-row">
+                            <span>Rabat progowy <span style="background:#d1fae5;padding:1px 5px;border-radius:3px;font-size:9px;color:#065f46;font-weight:700;">auto 3%</span></span>
+                            <strong style="color:#10b981;">− 389 PLN</strong>
+                        </div>
+                        <div class="total-row">Do zapłaty netto: <span>12 607 PLN</span></div>
+                    </div>
+
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <div class="btn yellow">✓ Zatwierdź i wyślij PDF</div>
+                        <div class="btn outline">✕ Odrzuć</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ZAKRES MVP -->
+<div class="sw">
+    <div class="section">
+        <div class="s-label">Co Wchodzi w MVP</div>
+        <div class="s-title">Zakres Funkcjonalny</div>
+        <div class="s-desc">
+            Lista funkcji podzielona na zakres pierwszego wdrożenia (MVP) oraz możliwe rozszerzenia po uruchomieniu systemu (Faza 2).
+        </div>
+
+        <div class="scope-grid">
+            <div class="scope-cat">
+                <div class="scope-cat-title">📦 Dane i Integracja</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Import stock.csv z Syspro — codziennie automatycznie</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Import pliku cennikowego (CSV / XLSX) — kwartalnie</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Konfiguracja progów rabatowych w panelu admina</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Indywidualne stawki rabatowe per klient</div>
+                <div class="scope-item"><div class="chk v2">→</div>Automatyczny webhook / API z Syspro (Faza 2)</div>
+            </div>
+
+            <div class="scope-cat">
+                <div class="scope-cat-title">👨‍💼 Panel Pracownika</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Logowanie — do 10 kont pracowniczych</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Kreator oferty z wyszukiwaniem produktów</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Widok stanów magazynowych w sztukach</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Rabat oferty (ręczny %) + rabat progowy (auto)</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Generowanie PDF w formatce Radius Aeon</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Wysyłka PDF na email klienta</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Historia ofert z podglądem i statusami</div>
+            </div>
+
+            <div class="scope-cat">
+                <div class="scope-cat-title">🛒 Panel Klienta</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Rejestracja konta klienta / logowanie</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Przeglądanie produktów — dostępny / niedostępny</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Składanie zapytania ofertowego online</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Historia złożonych zapytań + statusy (oczekuje / zatwierdzono)</div>
+                <div class="scope-item"><div class="chk v2">→</div>Pobieranie PDF oferty bezpośrednio z panelu (Faza 2)</div>
+                <div class="scope-item"><div class="chk v2">→</div>Zapis roboczego koszyka zapytania (Faza 2)</div>
+            </div>
+
+            <div class="scope-cat">
+                <div class="scope-cat-title">🔔 Powiadomienia i Admin</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Email do pracownika przy nowym zapytaniu klienta</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Powiadomienie w panelu — badge + lista zdarzeń</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Email do klienta po zatwierdzeniu oferty (z PDF)</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Panel admina: użytkownicy, rabaty, upload plików</div>
+                <div class="scope-item"><div class="chk v2">→</div>Powiadomienia push / SMS (Faza 2)</div>
+                <div class="scope-item"><div class="chk v2">→</div>Raportowanie i eksport danych sprzedażowych (Faza 2)</div>
+            </div>
+        </div>
+
+        <div class="scope-legend">
+            <div class="scope-leg-item"><div class="chk mvp">✓</div> Zakres MVP — pierwsze wdrożenie</div>
+            <div class="scope-leg-item"><div class="chk v2">→</div> Faza 2 — możliwe rozszerzenia po uruchomieniu</div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="bar"></div>
+<footer>
+    <div>
+        <div class="footer-brand">RADIUS <span>AEON</span></div>
+        <div class="footer-sub">System Ofertowania · Wizualizacja koncepcji MVP</div>
+    </div>
+    <div class="footer-note">
+        Ta strona to koncepcja systemu przygotowana do konsultacji.<br>
+        Zakres, wygląd i funkcje zostaną doprecyzowane wspólnie przed wdrożeniem.
+    </div>
+    <div class="ts-credit">
+        <div class="ts-credit-label">Wizualizacja przygotowana przez</div>
+        <div class="ts-logo-wrap">
+            <!-- Twórcza Sieć logo SVG -->
+            <svg width="36" height="42" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- dot at top-left -->
+                <circle cx="8" cy="7" r="7" fill="white"/>
+                <!-- vertical stroke -->
+                <rect x="2" y="13" width="12" height="28" rx="2.5" fill="white"/>
+                <!-- horizontal crossbar -->
+                <rect x="2" y="17" width="32" height="11" rx="2.5" fill="white"/>
+                <!-- small dot bottom-right -->
+                <circle cx="30" cy="37" r="4.5" fill="white"/>
+            </svg>
+            <div class="ts-logo-text">
+                <div class="ts-logo-name">Twórcza Sieć</div>
+                <div class="ts-logo-sub">WEB APP AI CONTENT MARKETING</div>
+            </div>
+        </div>
+        <div style="font-size:10px;color:rgba(255,255,255,.22);">Dawid Majchrzak · © 2025</div>
+    </div>
+</footer>
+
+</body>
+</html>
