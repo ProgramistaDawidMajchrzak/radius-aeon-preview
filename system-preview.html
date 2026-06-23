@@ -123,7 +123,6 @@
             margin-bottom: 32px;
         }
         .fmb-employee { background: rgba(22,32,60,.08); color: var(--navy); border: 1.5px solid rgba(22,32,60,.15); }
-        .fmb-customer { background: rgba(42,172,227,.1); color: #1577a8; border: 1.5px solid rgba(42,172,227,.25); }
 
         .flow { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding-bottom: 16px; }
         .flow-item { display: flex; align-items: center; flex-shrink: 0; }
@@ -377,8 +376,8 @@
         <div class="eyebrow">Koncepcja Systemu · Radius Aeon</div>
         <h1>System <em>Ofertowania</em><br>dla Twojego Zespołu</h1>
         <p>
-            Automatyzacja procesu wyceny oparta o stany magazynowe z Syspro, aktualny cennik i elastyczny system rabatów.
-            Dwa tryby pracy — panel pracownika i samodzielne zapytanie klienta — z zatwierdzeniem oferty przez handlowca.
+            Automatyzacja procesu wyceny oparta o stany magazynowe z Syspro, cenniki przypisane do klientów
+            i rabat ręczny handlowca w ramach limitu — z automatyczną zgodą przełożonego gdy limit zostanie przekroczony.
         </p>
         <div class="metrics">
             <div>
@@ -390,12 +389,12 @@
                 <div class="metric-lbl">użytkowników systemu</div>
             </div>
             <div>
-                <div class="metric-val">2</div>
-                <div class="metric-lbl">tryby pracy</div>
+                <div class="metric-val">1</div>
+                <div class="metric-lbl">tryb pracy (wewnętrzny)</div>
             </div>
             <div>
-                <div class="metric-val">3</div>
-                <div class="metric-lbl">poziomy rabatów</div>
+                <div class="metric-val">2</div>
+                <div class="metric-lbl">role: handlowiec / przełożony</div>
             </div>
         </div>
     </div>
@@ -407,8 +406,9 @@
         <div class="s-label">Dane Wejściowe</div>
         <div class="s-title">Architektura Systemu</div>
         <div class="s-desc">
-            Trzy źródła danych zasilają silnik wyceny. Plik stanów magazynowych aktualizuje się codziennie z Syspro,
-            cennik — kwartalnie, a progi rabatowe i indywidualne stawki klientów konfiguruje administrator w panelu.
+            Plik stanów magazynowych aktualizuje się codziennie z Syspro. Cennik bazowy i cenniki przypisane
+            do poszczególnych klientów importowane są do systemu, a limit rabatu handlowca konfiguruje administrator.
+            <em style="color:var(--navy);font-style:normal;font-weight:600;">Do uzgodnienia: dokładny format i źródło plików cennikowych per klient.</em>
         </div>
 
         <div class="arch">
@@ -438,7 +438,7 @@
             </div>
             <div class="arch-node">
                 <div class="arch-ico">👥</div>
-                <div class="arch-name">Pracownicy / Klienci</div>
+                <div class="arch-name">Handlowcy / Przełożeni</div>
                 <div class="arch-sub">Panel + email</div>
             </div>
         </div>
@@ -447,22 +447,22 @@
             <div class="extra-chip">
                 <div class="extra-chip-ico">📋</div>
                 <div>
-                    <div class="extra-chip-name">Plik Cennika</div>
+                    <div class="extra-chip-name">Cennik Bazowy</div>
                     <div class="extra-chip-sub">CSV / XLSX · aktualizowany kwartalnie</div>
-                </div>
-            </div>
-            <div class="extra-chip">
-                <div class="extra-chip-ico">🏷️</div>
-                <div>
-                    <div class="extra-chip-name">Progi Rabatów</div>
-                    <div class="extra-chip-sub">Konfigurowane w panelu administratora</div>
                 </div>
             </div>
             <div class="extra-chip">
                 <div class="extra-chip-ico">👤</div>
                 <div>
-                    <div class="extra-chip-name">Rabaty Klientów</div>
-                    <div class="extra-chip-sub">Indywidualne stawki per konto klienta</div>
+                    <div class="extra-chip-name">Cenniki Klientów</div>
+                    <div class="extra-chip-sub">Indywidualna cena / rabat przypisany do konta klienta</div>
+                </div>
+            </div>
+            <div class="extra-chip">
+                <div class="extra-chip-ico">🚦</div>
+                <div>
+                    <div class="extra-chip-name">Limit Rabatu</div>
+                    <div class="extra-chip-sub">Maks. rabat handlowca bez zgody przełożonego</div>
                 </div>
             </div>
         </div>
@@ -472,20 +472,21 @@
 <!-- FLOW: PRACOWNIK -->
 <div class="sw-alt">
     <div class="section">
-        <div class="s-label">Tryb 1</div>
-        <div class="s-title">Przepływ Pracownika</div>
+        <div class="s-label">Jedyny Tryb Pracy</div>
+        <div class="s-title">Przepływ Tworzenia Oferty</div>
         <div class="s-desc">
-            Przedstawiciel handlowy loguje się i samodzielnie tworzy ofertę — widzi realne stany magazynowe,
-            stosuje rabat ręczny oraz automatyczny rabat progowy zależny od wartości oferty.
+            Przedstawiciel handlowy loguje się i samodzielnie tworzy ofertę — widzi realne stany magazynowe
+            i cenę przypisaną do konkretnego klienta. Rabat ręczny jest możliwy do wysokości limitu —
+            powyżej niego oferta wymaga zgody przełożonego, zanim trafi do klienta.
         </div>
-        <div class="flow-mode-badge fmb-employee">👨‍💼 Przedstawiciel Handlowy / Administrator</div>
+        <div class="flow-mode-badge fmb-employee">👨‍💼 Przedstawiciel Handlowy → 👔 Przełożony (warunkowo)</div>
 
         <div class="flow">
             <div class="flow-item">
                 <div class="flow-box blue">
                     <div class="flow-num">1</div>
                     <div class="flow-title">Logowanie</div>
-                    <div class="flow-desc">Konto pracownicze z rolą: handlowiec lub admin</div>
+                    <div class="flow-desc">Konto pracownicze z rolą: handlowiec lub przełożony</div>
                 </div>
                 <div class="flow-arr">›</div>
             </div>
@@ -493,7 +494,7 @@
                 <div class="flow-box blue">
                     <div class="flow-num">2</div>
                     <div class="flow-title">Panel Główny</div>
-                    <div class="flow-desc">Powiadomienia, zapytania klientów, statystyki</div>
+                    <div class="flow-desc">Powiadomienia, oferty do zatwierdzenia, statystyki</div>
                 </div>
                 <div class="flow-arr">›</div>
             </div>
@@ -501,7 +502,7 @@
                 <div class="flow-box blue">
                     <div class="flow-num">3</div>
                     <div class="flow-title">Nowa Oferta</div>
-                    <div class="flow-desc">Dane klienta lub wybór z bazy kontrahentów</div>
+                    <div class="flow-desc">Wybór klienta z bazy — cennik klienta ładuje się automatycznie</div>
                 </div>
                 <div class="flow-arr">›</div>
             </div>
@@ -517,23 +518,31 @@
                 <div class="flow-box blue">
                     <div class="flow-num">5</div>
                     <div class="flow-title">Dodaj Pozycje</div>
-                    <div class="flow-desc">Ilość + cena z cennika aplikowana automatycznie</div>
+                    <div class="flow-desc">Ilość + cena z cennika tego klienta — automatycznie</div>
                 </div>
                 <div class="flow-arr">›</div>
             </div>
             <div class="flow-item">
                 <div class="flow-box yellow">
                     <div class="flow-num y">6</div>
-                    <div class="flow-title">Rabat Oferty</div>
-                    <div class="flow-desc">Ręczny % rabatu wpisany przez handlowca</div>
+                    <div class="flow-title">Rabat Ręczny</div>
+                    <div class="flow-desc">Handlowiec wpisuje % rabatu w ramach swojego limitu</div>
                 </div>
                 <div class="flow-arr">›</div>
             </div>
             <div class="flow-item">
                 <div class="flow-box yellow">
                     <div class="flow-num y">7</div>
-                    <div class="flow-title">Rabat Progowy</div>
-                    <div class="flow-desc">Automatyczny — zależy od wartości netto oferty</div>
+                    <div class="flow-title">Sprawdzenie Limitu</div>
+                    <div class="flow-desc">System porównuje rabat z maks. limitem handlowca</div>
+                </div>
+                <div class="flow-arr">›</div>
+            </div>
+            <div class="flow-item">
+                <div class="flow-box" style="border-top:4px solid #f59e0b;background:#fffaf0;">
+                    <div class="flow-num" style="background:#f59e0b;">7a</div>
+                    <div class="flow-title">Zgoda Przełożonego</div>
+                    <div class="flow-desc">Tylko gdy rabat &gt; limit — powiadomienie + akceptacja</div>
                 </div>
                 <div class="flow-arr">›</div>
             </div>
@@ -541,7 +550,7 @@
                 <div class="flow-box blue">
                     <div class="flow-num">8</div>
                     <div class="flow-title">Podgląd PDF</div>
-                    <div class="flow-desc">Formatka z logo, pozycjami, sumą i rabatami</div>
+                    <div class="flow-desc">Formatka z logo, pozycjami, sumą i rabatem</div>
                 </div>
                 <div class="flow-arr">›</div>
             </div>
@@ -553,85 +562,9 @@
                 </div>
             </div>
         </div>
-    </div>
-</div>
-
-<!-- FLOW: KLIENT -->
-<div class="sw">
-    <div class="section">
-        <div class="s-label">Tryb 2</div>
-        <div class="s-title">Przepływ Klienta (Self-Service)</div>
-        <div class="s-desc">
-            Klient składa zapytanie samodzielnie — widzi dostępność produktów bez stanów liczbowych.
-            Oferta trafia do handlowca, który ją weryfikuje, dopasowuje rabat i zatwierdza — dopiero wtedy
-            klient dostaje PDF na email.
-        </div>
-        <div class="flow-mode-badge fmb-customer">🏢 Klient / Kontrahent</div>
-
-        <div class="flow">
-            <div class="flow-item">
-                <div class="flow-box blue">
-                    <div class="flow-num">1</div>
-                    <div class="flow-title">Strona Klienta</div>
-                    <div class="flow-desc">Rejestracja konta lub link od handlowca</div>
-                </div>
-                <div class="flow-arr">›</div>
-            </div>
-            <div class="flow-item">
-                <div class="flow-box blue">
-                    <div class="flow-num">2</div>
-                    <div class="flow-title">Przeglądaj Produkty</div>
-                    <div class="flow-desc">Widzi: ● dostępny / ● niedostępny (bez stanów)</div>
-                </div>
-                <div class="flow-arr">›</div>
-            </div>
-            <div class="flow-item">
-                <div class="flow-box blue">
-                    <div class="flow-num">3</div>
-                    <div class="flow-title">Koszyk Zapytania</div>
-                    <div class="flow-desc">Produkty + ilości, orientacyjna wycena</div>
-                </div>
-                <div class="flow-arr">›</div>
-            </div>
-            <div class="flow-item">
-                <div class="flow-box blue">
-                    <div class="flow-num">4</div>
-                    <div class="flow-title">Wyślij Zapytanie</div>
-                    <div class="flow-desc">Firma, email, telefon, uwagi do zamówienia</div>
-                </div>
-                <div class="flow-arr">›</div>
-            </div>
-            <div class="flow-item">
-                <div class="flow-box yellow">
-                    <div class="flow-num y">5</div>
-                    <div class="flow-title">Powiadomienie</div>
-                    <div class="flow-desc">Handlowiec: email + powiadomienie w panelu</div>
-                </div>
-                <div class="flow-arr">›</div>
-            </div>
-            <div class="flow-item">
-                <div class="flow-box yellow">
-                    <div class="flow-num y">6</div>
-                    <div class="flow-title">Weryfikacja</div>
-                    <div class="flow-desc">Handlowiec dodaje rabat, edytuje, zatwierdza</div>
-                </div>
-                <div class="flow-arr">›</div>
-            </div>
-            <div class="flow-item">
-                <div class="flow-box green">
-                    <div class="flow-num g">7</div>
-                    <div class="flow-title">Zatwierdź i Wyślij</div>
-                    <div class="flow-desc">PDF generowany i wysyłany na email klienta</div>
-                </div>
-                <div class="flow-arr">›</div>
-            </div>
-            <div class="flow-item">
-                <div class="flow-box navy">
-                    <div class="flow-num n">8</div>
-                    <div class="flow-title">Klient Dostaje PDF</div>
-                    <div class="flow-desc">Email z ofertą + dostęp do historii w panelu</div>
-                </div>
-            </div>
+        <div style="margin-top:18px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+            <span style="background:#fffaf0;border:1px solid #f59e0b;color:#92400e;border-radius:4px;padding:2px 8px;font-weight:700;font-size:10px;">KROK WARUNKOWY</span>
+            Krok 7a uruchamia się tylko gdy rabat ręczny przekracza limit przypisany do handlowca.
         </div>
     </div>
 </div>
@@ -642,7 +575,7 @@
         <div class="s-label">Interfejs Użytkownika</div>
         <div class="s-title">Podgląd Kluczowych Ekranów</div>
         <div class="s-desc">
-            Lo-fi wizualizacja czterech głównych widoków systemu.
+            Lo-fi wizualizacja czterech głównych widoków systemu — wyłącznie dla pracowników (handlowiec / przełożony).
             Ostateczny wygląd i szczegóły UX zostaną doprecyzowane po zatwierdzeniu zakresu MVP.
         </div>
 
@@ -682,16 +615,16 @@
 
                     <div class="card">
                         <div class="card-hd">
-                            <div class="card-title">🔔 Nowe zapytania klientów</div>
+                            <div class="card-title">🔔 Oferty czekające na zgodę przełożonego</div>
                             <span class="bdg warn">3 nowe</span>
                         </div>
                         <div class="notif">
-                            <div class="notif-t">Zapytanie #041 — Hydro-Tech Sp. z o.o.</div>
-                            <div class="notif-s">Zasuwa DN100 × 12 szt. · 5 min. temu</div>
+                            <div class="notif-t">Oferta #041 — Hydro-Tech Sp. z o.o.</div>
+                            <div class="notif-s">Rabat 12% (limit: 8%) · 5 min. temu</div>
                         </div>
                         <div class="notif">
-                            <div class="notif-t">Zapytanie #040 — Gazownia Kraków</div>
-                            <div class="notif-s">8 pozycji · 2 godz. temu</div>
+                            <div class="notif-t">Oferta #040 — Gazownia Kraków</div>
+                            <div class="notif-s">Rabat 15% (limit: 8%) · 2 godz. temu</div>
                         </div>
                     </div>
 
@@ -718,6 +651,12 @@
                     <div class="av">JS</div>
                 </div>
                 <div class="screen">
+                    <div class="card" style="padding:9px 12px;background:#eff6ff;border-color:#bfdbfe;">
+                        <div style="font-size:9px;color:#1e40af;font-weight:700;letter-spacing:.5px;">KLIENT</div>
+                        <div style="font-size:12px;font-weight:700;color:var(--navy);">Hydro-Tech Sp. z o.o.</div>
+                        <div style="font-size:9px;color:var(--muted);margin-top:1px;">Cennik: indywidualny · Limit rabatu: <strong style="color:var(--navy)">8%</strong></div>
+                    </div>
+
                     <div class="search-bar">
                         <span>🔍</span> Szukaj produktu (kod, nazwa, DN…)
                     </div>
@@ -727,7 +666,7 @@
                             <div class="prod-thumb">🔩</div>
                             <div style="flex:1;">
                                 <div class="prod-name">Zasuwa Klinowa Optivalve DN100</div>
-                                <div class="prod-sub">Kod: ZK-DN100-A · PN16 · Do gazu · <strong style="color:var(--navy)">48 szt.</strong></div>
+                                <div class="prod-sub">Kod: ZK-DN100-A · cena klienta: <strong style="color:var(--navy)">780 PLN</strong> · <strong style="color:var(--navy)">48 szt.</strong></div>
                             </div>
                             <span class="bdg ok">dostępny</span>
                         </div>
@@ -735,23 +674,23 @@
                             <div class="prod-thumb">🔩</div>
                             <div style="flex:1;">
                                 <div class="prod-name">Optivalve z końcówkami stalowymi DN80</div>
-                                <div class="prod-sub">Kod: ZK-DN080-S · PN25 · <strong style="color:var(--navy)">12 szt.</strong></div>
+                                <div class="prod-sub">Kod: ZK-DN080-S · cena klienta: <strong style="color:var(--navy)">610 PLN</strong> · <strong style="color:var(--navy)">12 szt.</strong></div>
                             </div>
                             <span class="bdg ok">dostępny</span>
                         </div>
                     </div>
 
                     <div class="card">
-                        <div class="disc-row"><span>Cena netto (2 pozycje)</span><strong>12 450,00 PLN</strong></div>
+                        <div class="disc-row"><span>Cena netto wg cennika klienta</span><strong>12 450,00 PLN</strong></div>
                         <div class="disc-row">
-                            <span>Rabat oferty <div class="inline-input" style="margin-left:4px;">5%</div></span>
+                            <span>Rabat ręczny <div class="inline-input" style="margin-left:4px;">5%</div></span>
                             <strong>− 622,50 PLN</strong>
                         </div>
                         <div class="disc-row">
-                            <span>Rabat progowy <span style="background:#d1fae5;padding:1px 6px;border-radius:3px;font-size:9px;color:#065f46;font-weight:700;">auto 3%</span></span>
-                            <strong>− 354,83 PLN</strong>
+                            <span>Limit handlowca <span style="background:#d1fae5;padding:1px 6px;border-radius:3px;font-size:9px;color:#065f46;font-weight:700;">8% — OK</span></span>
+                            <span style="color:#059669;font-weight:700;">✓ bez zgody</span>
                         </div>
-                        <div class="total-row">Łącznie netto: <span>11 472,67 PLN</span></div>
+                        <div class="total-row">Łącznie netto: <span>11 827,50 PLN</span></div>
                     </div>
 
                     <div style="display:flex;gap:6px;">
@@ -761,89 +700,84 @@
                 </div>
             </div>
 
-            <!-- Ekran 3: Panel Klienta -->
+            <!-- Ekran 3: Cenniki Klientów (Admin) -->
             <div class="wf-wrap">
-                <div class="wf-label">03 · Zapytanie Klienta <span class="wf-role client">KLIENT</span></div>
+                <div class="wf-label">03 · Cenniki i Limity Klientów <span class="wf-role">ADMIN</span></div>
                 <div class="chrome">
                     <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
-                    <div class="url-bar">oferty.radiusaeon.pl/zapytanie</div>
-                </div>
-                <div class="app-bar client-bar">
-                    <div class="app-logo-txt">RADIUS <span>AEON</span></div>
-                    <div class="app-navs">
-                        <div class="nav-i a">Produkty</div>
-                        <div class="nav-i">Moje zapytania</div>
-                    </div>
-                    <div class="av blue">K</div>
-                </div>
-                <div class="screen">
-                    <div class="search-bar">
-                        <span>🔍</span> Szukaj produktu (kod, nazwa, DN…)
-                    </div>
-
-                    <div class="card" style="padding:8px 12px;">
-                        <div class="prod-row">
-                            <div class="prod-thumb">🔩</div>
-                            <div style="flex:1;">
-                                <div class="prod-name">Zasuwa Klinowa Optivalve DN100</div>
-                                <div class="prod-sub">Kod: ZK-DN100-A · PN16 · Do gazu</div>
-                            </div>
-                            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-                                <span class="bdg ok">● dostępny</span>
-                                <div class="btn yellow" style="font-size:9px;padding:3px 8px;">+ Dodaj</div>
-                            </div>
-                        </div>
-                        <div class="prod-row" style="opacity:.55;border-bottom:none;">
-                            <div class="prod-thumb" style="background:#e5e7eb;">🔩</div>
-                            <div style="flex:1;">
-                                <div class="prod-name">Zasuwa Optivalve DN200 PN16</div>
-                                <div class="prod-sub">Kod: ZK-DN200-A</div>
-                            </div>
-                            <span class="bdg none">● niedostępny</span>
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <div class="card-hd">
-                            <div class="card-title">Twoje zapytanie (2 poz.)</div>
-                            <span class="bdg info">do wysłania</span>
-                        </div>
-                        <div class="inp-row">
-                            <div class="inp-lbl">Firma</div>
-                            <div class="inp-field">Hydro-Tech Sp. z o.o.</div>
-                        </div>
-                        <div class="inp-row">
-                            <div class="inp-lbl">Email kontaktowy</div>
-                            <div class="inp-field focus">zamowienia@hydro-tech.pl</div>
-                        </div>
-                        <div class="btn primary" style="width:100%;text-align:center;margin-top:6px;display:block;padding:8px;">Wyślij zapytanie ofertowe</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Ekran 4: Zatwierdzanie -->
-            <div class="wf-wrap">
-                <div class="wf-label">04 · Zatwierdzenie Oferty <span class="wf-role">PRACOWNIK</span></div>
-                <div class="chrome">
-                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
-                    <div class="url-bar">oferty.radiusaeon.pl/zapytania/41</div>
+                    <div class="url-bar">oferty.radiusaeon.pl/admin/klienci</div>
                 </div>
                 <div class="app-bar">
                     <div class="app-logo-txt">RADIUS <span>AEON</span></div>
                     <div class="app-navs">
                         <div class="nav-i">Panel</div>
-                        <div class="nav-i a">Zapytanie #041</div>
+                        <div class="nav-i a">Klienci</div>
+                        <div class="nav-i">Pliki</div>
                     </div>
                     <div class="av">JS</div>
                 </div>
                 <div class="screen">
+                    <div class="search-bar">
+                        <span>🔍</span> Szukaj klienta (firma, NIP…)
+                    </div>
+                    <div class="card" style="padding:0;overflow:hidden;">
+                        <table class="tbl">
+                            <tr>
+                                <th>Klient</th>
+                                <th>Cennik</th>
+                                <th>Limit rabatu</th>
+                                <th></th>
+                            </tr>
+                            <tr>
+                                <td>Hydro-Tech Sp. z o.o.</td>
+                                <td>cennik_A.csv</td>
+                                <td><strong style="color:var(--navy)">8%</strong></td>
+                                <td><span class="bdg ok">aktywny</span></td>
+                            </tr>
+                            <tr>
+                                <td>Gazownia Kraków</td>
+                                <td>cennik_B.csv</td>
+                                <td><strong style="color:var(--navy)">5%</strong></td>
+                                <td><span class="bdg ok">aktywny</span></td>
+                            </tr>
+                            <tr>
+                                <td>Wod-Kan Service</td>
+                                <td>cennik bazowy</td>
+                                <td><strong style="color:var(--navy)">10%</strong></td>
+                                <td><span class="bdg ok">aktywny</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div style="display:flex;gap:6px;margin-top:8px;">
+                        <div class="btn primary">+ Dodaj klienta</div>
+                        <div class="btn outline">Importuj cennik</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ekran 4: Zgoda Przełożonego -->
+            <div class="wf-wrap">
+                <div class="wf-label">04 · Zgoda na Rabat Ponadlimitowy <span class="wf-role">PRZEŁOŻONY</span></div>
+                <div class="chrome">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <div class="url-bar">oferty.radiusaeon.pl/oferty/41/zgoda</div>
+                </div>
+                <div class="app-bar">
+                    <div class="app-logo-txt">RADIUS <span>AEON</span></div>
+                    <div class="app-navs">
+                        <div class="nav-i">Panel</div>
+                        <div class="nav-i a">Oferta #041</div>
+                    </div>
+                    <div class="av">MT</div>
+                </div>
+                <div class="screen">
                     <div class="card">
                         <div class="card-hd">
-                            <div class="card-title">Hydro-Tech Sp. z o.o.</div>
-                            <span class="bdg warn">oczekuje</span>
+                            <div class="card-title">Hydro-Tech Sp. z o.o. — Jan Sobczak</div>
+                            <span class="bdg warn">wymaga zgody</span>
                         </div>
                         <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">
-                            zamowienia@hydro-tech.pl · +48 600 123 456
+                            Handlowiec: Jan Sobczak · zgłoszono 5 min. temu
                         </div>
                         <table class="tbl">
                             <tr>
@@ -855,39 +789,36 @@
                             <tr>
                                 <td>Zasuwa DN100</td>
                                 <td>12 szt.</td>
-                                <td>820 PLN</td>
-                                <td>9 840 PLN</td>
+                                <td>780 PLN</td>
+                                <td>9 360 PLN</td>
                             </tr>
                             <tr>
                                 <td>Zasuwa DN80 stal.</td>
                                 <td>6 szt.</td>
-                                <td>640 PLN</td>
-                                <td>3 840 PLN</td>
+                                <td>610 PLN</td>
+                                <td>3 660 PLN</td>
                             </tr>
                         </table>
                     </div>
 
-                    <div class="card">
+                    <div class="card" style="border-color:#fde68a;background:#fffbeb;">
                         <div class="disc-row">
-                            <span>Cena netto</span><strong>13 680 PLN</strong>
+                            <span>Cena netto wg cennika klienta</span><strong>13 020 PLN</strong>
                         </div>
                         <div class="disc-row">
-                            <span>Rabat oferty</span>
-                            <div style="display:flex;align-items:center;gap:6px;">
-                                <div class="inline-input">5 %</div>
-                                <strong>− 684 PLN</strong>
-                            </div>
+                            <span>Rabat wnioskowany</span>
+                            <strong style="color:#b45309;">12 % (− 1 562 PLN)</strong>
                         </div>
                         <div class="disc-row">
-                            <span>Rabat progowy <span style="background:#d1fae5;padding:1px 5px;border-radius:3px;font-size:9px;color:#065f46;font-weight:700;">auto 3%</span></span>
-                            <strong style="color:#10b981;">− 389 PLN</strong>
+                            <span>Limit handlowca</span>
+                            <strong style="color:#b45309;">8 % — przekroczony o 4 pp.</strong>
                         </div>
-                        <div class="total-row">Do zapłaty netto: <span>12 607 PLN</span></div>
+                        <div class="total-row">Do zapłaty po rabacie: <span>11 458 PLN</span></div>
                     </div>
 
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <div class="btn yellow">✓ Zatwierdź i wyślij PDF</div>
-                        <div class="btn outline">✕ Odrzuć</div>
+                        <div class="btn yellow">✓ Zatwierdź rabat i wyślij PDF</div>
+                        <div class="btn outline">✕ Odrzuć / zmień rabat</div>
                     </div>
                 </div>
             </div>
@@ -909,39 +840,40 @@
             <div class="scope-cat">
                 <div class="scope-cat-title">📦 Dane i Integracja</div>
                 <div class="scope-item"><div class="chk mvp">✓</div>Import stock.csv z Syspro — codziennie automatycznie</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Import pliku cennikowego (CSV / XLSX) — kwartalnie</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Konfiguracja progów rabatowych w panelu admina</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Indywidualne stawki rabatowe per klient</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Import cennika bazowego (CSV / XLSX) — kwartalnie</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Import / przypisanie cenników indywidualnych per klient</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Konfiguracja limitu rabatu — per handlowiec lub globalnie</div>
                 <div class="scope-item"><div class="chk v2">→</div>Automatyczny webhook / API z Syspro (Faza 2)</div>
             </div>
 
             <div class="scope-cat">
-                <div class="scope-cat-title">👨‍💼 Panel Pracownika</div>
+                <div class="scope-cat-title">👨‍💼 Panel Handlowca</div>
                 <div class="scope-item"><div class="chk mvp">✓</div>Logowanie — do 10 kont pracowniczych</div>
                 <div class="scope-item"><div class="chk mvp">✓</div>Kreator oferty z wyszukiwaniem produktów</div>
                 <div class="scope-item"><div class="chk mvp">✓</div>Widok stanów magazynowych w sztukach</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Rabat oferty (ręczny %) + rabat progowy (auto)</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Automatyczna cena z cennika przypisanego do klienta</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Rabat ręczny z weryfikacją limitu w czasie rzeczywistym</div>
                 <div class="scope-item"><div class="chk mvp">✓</div>Generowanie PDF w formatce Radius Aeon</div>
                 <div class="scope-item"><div class="chk mvp">✓</div>Wysyłka PDF na email klienta</div>
                 <div class="scope-item"><div class="chk mvp">✓</div>Historia ofert z podglądem i statusami</div>
             </div>
 
             <div class="scope-cat">
-                <div class="scope-cat-title">🛒 Panel Klienta</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Rejestracja konta klienta / logowanie</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Przeglądanie produktów — dostępny / niedostępny</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Składanie zapytania ofertowego online</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Historia złożonych zapytań + statusy (oczekuje / zatwierdzono)</div>
-                <div class="scope-item"><div class="chk v2">→</div>Pobieranie PDF oferty bezpośrednio z panelu (Faza 2)</div>
-                <div class="scope-item"><div class="chk v2">→</div>Zapis roboczego koszyka zapytania (Faza 2)</div>
+                <div class="scope-cat-title">👔 Panel Przełożonego</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Lista ofert oczekujących na zgodę (rabat &gt; limit)</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Podgląd pełnych szczegółów oferty przed decyzją</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Zatwierdzenie lub odrzucenie / zmiana rabatu</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Zarządzanie klientami: cennik + limit rabatu per klient</div>
+                <div class="scope-item"><div class="chk v2">→</div>Limity rabatu różne per handlowiec (Faza 2)</div>
+                <div class="scope-item"><div class="chk v2">→</div>Wielopoziomowa akceptacja przy bardzo dużych rabatach (Faza 2)</div>
             </div>
 
             <div class="scope-cat">
                 <div class="scope-cat-title">🔔 Powiadomienia i Admin</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Email do pracownika przy nowym zapytaniu klienta</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Email do przełożonego, gdy rabat przekracza limit</div>
                 <div class="scope-item"><div class="chk mvp">✓</div>Powiadomienie w panelu — badge + lista zdarzeń</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Email do klienta po zatwierdzeniu oferty (z PDF)</div>
-                <div class="scope-item"><div class="chk mvp">✓</div>Panel admina: użytkownicy, rabaty, upload plików</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Email do klienta po wysłaniu finalnej oferty (z PDF)</div>
+                <div class="scope-item"><div class="chk mvp">✓</div>Panel admina: użytkownicy, klienci, cenniki, limity</div>
                 <div class="scope-item"><div class="chk v2">→</div>Powiadomienia push / SMS (Faza 2)</div>
                 <div class="scope-item"><div class="chk v2">→</div>Raportowanie i eksport danych sprzedażowych (Faza 2)</div>
             </div>
